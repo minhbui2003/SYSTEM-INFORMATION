@@ -5,6 +5,13 @@ from PySide6.QtGui import QIcon
 from ui import MainUI
 from sys_data import SystemInfo
 
+def get_resource_path(relative_path):
+    import sys
+    import os
+    if hasattr(sys, '_MEIPASS'):
+        return os.path.join(sys._MEIPASS, relative_path)
+    return os.path.join(os.path.abspath("."), relative_path)
+
 def main():
     import platform
     if platform.system() == 'Windows':
@@ -17,8 +24,9 @@ def main():
 
     app = QApplication(sys.argv)
     
-    if os.path.exists("podsoftware.ico"):
-        app.setWindowIcon(QIcon("podsoftware.ico"))
+    icon_path = get_resource_path("podsoftware.ico")
+    if os.path.exists(icon_path):
+        app.setWindowIcon(QIcon(icon_path))
     
     # Khởi tạo bộ lấy dữ liệu hệ thống
     sys_data_engine = SystemInfo()

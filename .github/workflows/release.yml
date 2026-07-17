@@ -3,7 +3,7 @@ name: Build and Release POD Software
 on:
   push:
     tags:
-      - 'v*' # Chỉ chạy khi push tag bắt đầu bằng chữ v (ví dụ: git tag v1.0.0; git push origin v1.0.0)
+      - 'v*'
 
 permissions:
   contents: write
@@ -34,20 +34,35 @@ jobs:
     - name: Build Executable (Windows)
       if: matrix.os == 'windows-latest'
       run: |
-        pyinstaller --noconfirm --onedir --windowed --icon "podsoftware.ico" --name "POD_Software" "main.py"
-        Compress-Archive -Path dist/POD_Software -DestinationPath POD_Software_Windows.zip
+        pyinstaller --noconfirm --onedir --windowed --icon "podsoftware.ico" --add-data "podsoftware.ico;." --name "POD_CPU" "main.py"
+        Compress-Archive -Path dist/POD_CPU -DestinationPath POD_CPU_Windows.zip
 
     - name: Build Executable (Mac)
       if: matrix.os == 'macos-latest'
       run: |
-        pyinstaller --noconfirm --onedir --windowed --name "POD_Software" "main.py"
+        pyinstaller --noconfirm --onedir --windowed --add-data "podsoftware.ico:." --name "POD_CPU" "main.py"
         cd dist
-        zip -r ../POD_Software_Mac.zip POD_Software.app
+        zip -r ../POD_CPU_Mac.zip POD_CPU.app
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-${{ matrix.os }}
+        path: '*.zip'
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+    - name: Download Artifacts
+      uses: actions/download-artifact@v4
+      with:
+        pattern: build-*
+        merge-multiple: true
 
     - name: Release
       uses: softprops/action-gh-release@v2
       with:
-        files: |
-          *.zip
+        files: '*.zip'
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
