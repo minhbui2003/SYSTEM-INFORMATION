@@ -111,7 +111,11 @@ class Exporter:
             )
 
             storage = sys_data.get_storage_info()
-            add_section('Ổ lưu trữ', [f"- {disk['name']} (Dung lượng: {disk['capacity']} GB - {disk['interface']})" for disk in storage])
+            add_section('Ổ lưu trữ', [
+                f"- {disk['name']} (Đã dùng: {disk['used']} GB / {disk['capacity']} GB) - {disk['percent']}%" if disk.get('type') == 'logical'
+                else f"- {disk['name']} (Dung lượng: {disk['capacity']} GB - {disk['interface']})"
+                for disk in storage
+            ])
 
             office = sys_data.get_office_info()
             add_section('Microsoft Office', [f"- {office}"])

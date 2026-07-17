@@ -13,7 +13,7 @@ class MainUI(QWidget):
     def __init__(self, sys_data_engine):
         super().__init__()
         self.sys_data = sys_data_engine
-        self.is_dark_mode = False
+        self.is_dark_mode = True
         self.init_ui()
         self.refresh_data()
 
@@ -332,7 +332,10 @@ class MainUI(QWidget):
 
         self.clear_layout(self.storage_layout)
         for disk in self.current_storage:
-            lbl = QLabel(f"• {disk['name']}\n  Dung lượng: {disk['capacity']} GB - {disk['interface']}")
+            if disk.get("type") == "logical":
+                lbl = QLabel(f"• {disk['name']} [{disk['interface']}]\n  Đã dùng: {disk['used']} GB / {disk['capacity']} GB ({disk['percent']}%)")
+            else:
+                lbl = QLabel(f"• {disk['name']}\n  Dung lượng: {disk['capacity']} GB - {disk['interface']}")
             lbl.setWordWrap(True)
             self.storage_layout.addWidget(lbl)
 

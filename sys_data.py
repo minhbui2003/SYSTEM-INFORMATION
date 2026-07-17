@@ -163,23 +163,27 @@ class SystemInfo:
                     disks.append({
                         "name": drive.Model,
                         "capacity": cap_gb,
-                        "interface": drive.InterfaceType
+                        "interface": drive.InterfaceType,
+                        "type": "physical"
                     })
             except Exception:
                 pass
         
-        if not disks:
-            for part in psutil.disk_partitions(all=False):
-                if 'cdrom' in part.opts or part.fstype == '': continue
-                try:
-                    usage = psutil.disk_usage(part.mountpoint)
-                    disks.append({
-                        "name": f"Disk ({part.device})",
-                        "capacity": bytes_to_gb(usage.total),
-                        "interface": "Unknown"
-                    })
-                except Exception:
-                    pass
+        for part in psutil.disk_partitions(all=False):
+            if 'cdrom' in part.opts or part.fstype == '': continue
+            try:
+                usage = psutil.disk_usage(part.mountpoint)
+                disks.append({
+                    "name": f"Phân vùng {part.device}" if sys.platform == 'win32' else f"Ổ {part.mountpoint}",
+                    "capacity": bytes_to_gb(usage.total),
+                    "used": bytes_to_gb(usage.used),
+                    "free": bytes_to_gb(usage.free),
+                    "percent": usage.percent,
+                    "interface": part.fstype,
+                    "type": "logical"
+                })
+            except Exception:
+                pass
         return disks
 
     def get_office_info(self):
