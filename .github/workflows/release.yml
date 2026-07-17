@@ -5,6 +5,9 @@ on:
     tags:
       - 'v*' # Chỉ chạy khi push tag bắt đầu bằng chữ v (ví dụ: git tag v1.0.0; git push origin v1.0.0)
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build on ${{ matrix.os }}
@@ -42,10 +45,9 @@ jobs:
         zip -r ../POD_Software_Mac.zip POD_Software.app
 
     - name: Release
-      uses: softprops/action-gh-release@v1
+      uses: softprops/action-gh-release@v2
       with:
         files: |
-          POD_Software_Windows.zip
-          POD_Software_Mac.zip
+          *.zip
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
