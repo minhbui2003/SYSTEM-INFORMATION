@@ -37,7 +37,7 @@ jobs:
     - name: Build Executable (Mac)
       if: matrix.os == 'macos-latest'
       run: |
-        pyinstaller --noconfirm --onedir --windowed --icon "podsoftware.ico" --name "POD_Software" "main.py"
+        pyinstaller --noconfirm --onedir --windowed --name "POD_Software" "main.py"
         cd dist
         zip -r ../POD_Software_Mac.zip POD_Software.app
 
